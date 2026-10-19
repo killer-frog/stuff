@@ -21,6 +21,9 @@ on:
       firebase_app_id:
         type: string
         description: Firebase App Id for App Distribution 
+      sentry_project_name:
+        type: string
+        description: Sentry project to upload debug symbols to; skipped when empty
     secrets:
       KEYSTORE_ALIAS: 
         required: true
@@ -32,6 +35,8 @@ on:
         required: true
       Firebase_Key:
         required: true
+      Sentry_Auth:
+        required: false
        
 env:
   project-file: ${{ inputs.build-source-folder }}/${{ inputs.build-project }}
@@ -87,6 +92,16 @@ jobs:
         env:
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: dotnet  publish ./${{ inputs.project_name }}/${{ inputs.project_name }}.csproj -f ${{ inputs.net_droid_version }} -c Release /maxcpucount:1 -r android-arm64 /p:RunAOTCompilation=true /p:AndroidApkFileName=${{ inputs.project_name }} /p:AndroidKeyStore=true /p:AndroidSigningKeyStore='${{ runner.temp }}/kf.keystore' /p:AndroidSigningKeyAlias=${{ secrets.KEYSTORE_ALIAS }} /p:AndroidSigningKeyPass="$env:KEYSTORE_PASS" /p:AndroidSigningStorePass="$env:KEYSTORE_PASS" -o $GITHUB_WORKSPACE/Output
+
+      - name: Upload debug files to Sentry
+        if: ${{ inputs.sentry_project_name != '' }}
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.Sentry_Auth }}
+          SENTRY_ORG: killerfrog
+          SENTRY_PROJECT: ${{ inputs.sentry_project_name }}
+        run: |
+          npm install -g @sentry/cli
+          sentry-cli debug-files upload --include-sources --log-level=info "$env:GITHUB_WORKSPACE/Output" "$env:GITHUB_WORKSPACE/${{ inputs.project_name }}/obj/Release"
 
 #      - name: Output Data
 #        run: echo ${{secrets.KEYSTORE_ALIAS}} | sed 's/./& /g'     
