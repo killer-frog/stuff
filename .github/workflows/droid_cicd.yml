@@ -100,7 +100,7 @@ jobs:
           SENTRY_ORG: killerfrog
           SENTRY_PROJECT: ${{ inputs.sentry_project_name }}
         run: |
-          npm install -g @sentry/cli
+          npm install -g @sentry/cli@3
           sentry-cli debug-files upload --include-sources --log-level=info "$env:GITHUB_WORKSPACE/Output" "$env:GITHUB_WORKSPACE/${{ inputs.project_name }}/obj/Release"
 
 #      - name: Output Data

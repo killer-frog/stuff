@@ -140,7 +140,7 @@ jobs:
         
       - name: Install Sentry CLI
         run: |
-          curl -sL https://sentry.io/get-cli/ | bash
+          curl -sL https://sentry.io/get-cli/ | SENTRY_CLI_VERSION=3.8.3 bash
 
       - name: Upload dSYM files to Sentry
         env:
@@ -151,7 +151,7 @@ jobs:
           ls ./Output
           find . -name "${{ inputs.project_name }}.app.dSYM"
           find . -name "${{ inputs.project_name }}.app.dSYM"  -exec cp -r {} ./Output/ \;
-          sentry-cli upload-dif --org $SENTRY_ORG --project $SENTRY_PROJECT --auth-token $SENTRY_AUTH_TOKEN --include-sources --log-level=info ./Output/${{ inputs.project_name }}.app.dSYM
+          sentry-cli debug-files upload --org $SENTRY_ORG --project $SENTRY_PROJECT --auth-token $SENTRY_AUTH_TOKEN --include-sources --log-level=info ./Output/${{ inputs.project_name }}.app.dSYM
      
       - name: Upload app to TestFlight
         uses: apple-actions/upload-testflight-build@v1
